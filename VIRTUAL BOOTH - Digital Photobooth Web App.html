@@ -1,2578 +1,1019 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIRTUAL BOOTH — Capture Your Best Moments</title>
-  <!-- Google Fonts: Plus Jakarta Sans (Modern UI) & Space Mono (Retro Photostrip Stamp) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS & VARIABLES
-       Palet warna: White, Soft Pink, Black, Soft Gray
-       ========================================================================== */
-    :root {
-      --bg-page: #FAFAFB;
-      --bg-surface: #FFFFFF;
-      --bg-pink-soft: #FFF0F5;
-      --bg-pink-mid: #FFD1DC;
-      --accent-pink: #FF7AA2;
-      --accent-pink-dark: #E85A84;
-      --ink-black: #141414;
-      --ink-charcoal: #2C2C2E;
-      --ink-gray: #6E6E73;
-      --border-light: #E5E5EA;
-      --border-pink: #F8BBD0;
-
-      --shadow-sm: 0 4px 12px rgba(20, 20, 20, 0.05);
-      --shadow-md: 0 12px 32px rgba(20, 20, 20, 0.08);
-      --shadow-pink: 0 12px 28px rgba(255, 122, 162, 0.25);
-      --shadow-retro: 5px 5px 0px #141414;
-
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 24px;
-      --radius-pill: 9999px;
-
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'Space Mono', monospace;
-      --transition-smooth: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* ==========================================================================
-       2. RESET & BASE STYLES
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--ink-black);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(255, 209, 220, 0.45) 0%, transparent 32%),
-        radial-gradient(circle at 88% 82%, rgba(255, 209, 220, 0.35) 0%, transparent 36%);
-    }
-
-    button, input, select {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-    }
-
-    /* ==========================================================================
-       3. NAVIGATION BAR
-       ========================================================================== */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1.5px solid var(--border-light);
-      padding: 0.85rem 1.5rem;
-    }
-
-    .nav-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      text-decoration: none;
-      color: var(--ink-black);
-      cursor: pointer;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      background: var(--bg-pink-mid);
-      border: 2px solid var(--ink-black);
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      box-shadow: 3px 3px 0 var(--ink-black);
-      transition: var(--transition-smooth);
-    }
-
-    .brand:hover .brand-icon {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0 var(--ink-black);
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .brand-tag {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      background: var(--ink-black);
-      color: #FFF;
-      padding: 2px 6px;
-      border-radius: 5px;
-      letter-spacing: 0.05em;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      background: #F3F3F6;
-      padding: 0.3rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-light);
-    }
-
-    .nav-btn {
-      padding: 0.5rem 1.05rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--ink-gray);
-      transition: var(--transition-smooth);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .nav-btn:hover {
-      color: var(--ink-black);
-    }
-
-    .nav-btn.active {
-      background: var(--ink-black);
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(20, 20, 20, 0.16);
-    }
-
-    .gallery-badge {
-      background: var(--accent-pink);
-      color: #FFFFFF;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: var(--radius-pill);
-      font-family: var(--font-mono);
-    }
-
-    /* ==========================================================================
-       4. PAGE VIEWS & TRANSITIONS
-       ========================================================================== */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
-    }
-
-    .view-section {
-      display: none;
-      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .view-section.active {
-      display: block;
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ==========================================================================
-       5. BUTTONS & UI CONTROLS
-       ========================================================================== */
-    .btn-primary {
-      background: var(--ink-black);
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 0.9rem 1.75rem;
-      border-radius: var(--radius-pill);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      border: 2px solid var(--ink-black);
-      box-shadow: var(--shadow-retro);
-      transition: var(--transition-smooth);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-pink-dark);
-      border-color: var(--ink-black);
-      transform: translate(-2px, -2px);
-      box-shadow: 7px 7px 0 var(--ink-black);
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--ink-black);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-pink {
-      background: var(--bg-pink-mid);
-      color: var(--ink-black);
-      font-weight: 700;
-      font-size: 0.92rem;
-      padding: 0.8rem 1.4rem;
-      border-radius: var(--radius-pill);
-      border: 2px solid var(--ink-black);
-      box-shadow: 4px 4px 0 var(--ink-black);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      transition: var(--transition-smooth);
-    }
-
-    .btn-pink:hover:not(:disabled) {
-      background: var(--accent-pink);
-      color: #FFFFFF;
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--ink-black);
-    }
-
-    .btn-secondary {
-      background: #FFFFFF;
-      color: var(--ink-black);
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 0.75rem 1.3rem;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid var(--border-light);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      transition: var(--transition-smooth);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      border-color: var(--ink-black);
-      background: #F8F8FA;
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-danger {
-      background: #FFF1F2;
-      color: #E11D48;
-      border: 1.5px solid #FECDD3;
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 0.55rem 0.95rem;
-      border-radius: var(--radius-pill);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: var(--transition-smooth);
-    }
-
-    .btn-danger:hover {
-      background: #E11D48;
-      color: #FFFFFF;
-      border-color: #E11D48;
-    }
-
-    /* ==========================================================================
-       6. HOME (LANDING PAGE)
-       ========================================================================== */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 3rem;
-      align-items: center;
-      padding: 1.5rem 0 2.5rem;
-    }
-
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg-pink-soft);
-      border: 1.5px solid var(--border-pink);
-      color: var(--accent-pink-dark);
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.4rem 0.95rem;
-      border-radius: var(--radius-pill);
-      margin-bottom: 1.25rem;
-    }
-
-    .hero-title {
-      font-size: clamp(2.4rem, 5vw, 3.85rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      color: var(--ink-black);
-      margin-bottom: 1.2rem;
-    }
-
-    .hero-title span {
-      background: linear-gradient(120deg, var(--bg-pink-mid) 0%, #FFE4EC 100%);
-      padding: 0 0.35rem;
-      border-radius: 10px;
-      display: inline-block;
-    }
-
-    .hero-desc {
-      font-size: 1.08rem;
-      color: var(--ink-gray);
-      max-width: 540px;
-      margin-bottom: 2rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      align-items: center;
-      margin-bottom: 2.5rem;
-    }
-
-    .hero-stats {
-      display: flex;
-      gap: 2rem;
-      padding-top: 1.5rem;
-      border-top: 1.5px dashed var(--border-light);
-    }
-
-    .stat-item strong {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--ink-black);
-    }
-
-    .stat-item span {
-      font-size: 0.82rem;
-      color: var(--ink-gray);
-    }
-
-    /* Visual Aesthetic Mockup Illustration (SVG/CSS Art — bukan foto palsu) */
-    .hero-visual {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 420px;
-    }
-
-    .strip-card-demo {
-      width: 215px;
-      background: #FFFFFF;
-      border: 2.5px solid var(--ink-black);
-      border-radius: 14px;
-      padding: 14px 14px 18px;
-      box-shadow: 8px 8px 0 var(--ink-black);
-      position: relative;
-      z-index: 2;
-      transform: rotate(-3deg);
-      transition: var(--transition-smooth);
-    }
-
-    .hero-visual:hover .strip-card-demo {
-      transform: rotate(-1deg) translateY(-4px);
-    }
-
-    .strip-card-demo.pink-variant {
-      background: #FFF0F5;
-      position: absolute;
-      right: 6%;
-      top: 24px;
-      z-index: 1;
-      transform: rotate(6deg) scale(0.94);
-      box-shadow: 6px 6px 0 var(--accent-pink);
-    }
-
-    .demo-slot {
-      width: 100%;
-      height: 108px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      border: 1.5px solid var(--ink-black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .demo-slot.s1 { background: linear-gradient(135deg, #FFD1DC 0%, #FFE8EE 100%); }
-    .demo-slot.s2 { background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%); }
-    .demo-slot.s3 { background: linear-gradient(135deg, #FDE68A 0%, #FBCFE8 100%); }
-
-    .demo-footer {
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding-top: 4px;
-      color: var(--ink-black);
-    }
-
-    .sticker-badge {
-      position: absolute;
-      top: -16px;
-      left: -18px;
-      background: var(--accent-pink);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      border: 2px solid var(--ink-black);
-      box-shadow: 3px 3px 0 var(--ink-black);
-      transform: rotate(-10deg);
-    }
-
-    .features-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.25rem;
-      margin-top: 1rem;
-    }
-
-    .feature-box {
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 1.4rem;
-      transition: var(--transition-smooth);
-    }
-
-    .feature-box:hover {
-      border-color: var(--ink-black);
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .feature-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--bg-pink-soft);
-      border: 1.5px solid var(--border-pink);
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .feature-box h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 0.35rem;
-    }
-
-    .feature-box p {
-      font-size: 0.88rem;
-      color: var(--ink-gray);
-    }
-
-    /* ==========================================================================
-       7. PHOTO BOOTH STUDIO (CAMERA & EDITOR)
-       ========================================================================== */
-    .booth-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .booth-header h2 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .step-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-light);
-      padding: 0.4rem 0.9rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .step-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22C55E;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-    }
-
-    /* Capture Stage Layout */
-    .booth-workspace {
-      display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
-      gap: 1.75rem;
-      align-items: start;
-    }
-
-    .camera-card {
-      background: #FFFFFF;
-      border: 2px solid var(--ink-black);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-md);
-    }
-
-    .viewport-wrapper {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #141414;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      border: 1.5px solid var(--ink-black);
-    }
-
-    #cameraVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: filter 0.25s ease, transform 0.25s ease;
-    }
-
-    #cameraVideo.mirrored {
-      transform: scaleX(-1);
-    }
-
-    /* Camera Status / Error Overlay */
-    .camera-overlay-msg {
-      position: absolute;
-      inset: 0;
-      background: rgba(20, 20, 20, 0.92);
-      color: #FFFFFF;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-      z-index: 15;
-    }
-
-    .camera-overlay-msg.hidden {
-      display: none;
-    }
-
-    .camera-overlay-msg h3 {
-      font-size: 1.2rem;
-      margin: 0.75rem 0 0.4rem;
-    }
-
-    .camera-overlay-msg p {
-      font-size: 0.9rem;
-      color: #D1D5DB;
-      max-width: 380px;
-      margin-bottom: 1.25rem;
-    }
-
-    /* Countdown & Flash Overlay */
-    .countdown-overlay {
-      position: absolute;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(20, 20, 20, 0.22);
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .countdown-overlay.active {
-      display: flex;
-    }
-
-    .countdown-number {
-      font-size: 6.5rem;
-      font-weight: 800;
-      color: #FFFFFF;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 4px 4px 0 var(--ink-black);
-      animation: popCount 0.85s ease infinite;
-    }
-
-    .countdown-sub {
-      background: var(--ink-black);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      padding: 0.35rem 0.9rem;
-      border-radius: var(--radius-pill);
-      margin-top: 0.5rem;
-    }
-
-    @keyframes popCount {
-      0% { transform: scale(0.75); opacity: 0.4; }
-      45% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(0.95); opacity: 0.9; }
-    }
-
-    .shutter-flash {
-      position: absolute;
-      inset: 0;
-      background: #FFFFFF;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 20;
-    }
-
-    .shutter-flash.flash-active {
-      animation: flashAnim 0.42s ease-out;
-    }
-
-    @keyframes flashAnim {
-      0% { opacity: 0.98; }
-      100% { opacity: 0; }
-    }
-
-    /* Top HUD inside camera */
-    .camera-hud-top {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 8;
-      pointer-events: none;
-    }
-
-    .hud-pill {
-      pointer-events: auto;
-      background: rgba(20, 20, 20, 0.72);
-      backdrop-filter: blur(8px);
-      color: #FFFFFF;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: var(--radius-pill);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .rec-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #FF4D6D;
-      animation: blinkRec 1.4s infinite;
-    }
-
-    @keyframes blinkRec {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    /* Camera Controls Bar */
-    .camera-controls {
-      margin-top: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .control-group-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-gray);
-      margin-bottom: 0.45rem;
-      display: block;
-    }
-
-    /* Filter Pills */
-    .filter-scroll {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.35rem;
-      scrollbar-width: thin;
-    }
-
-    .filter-chip {
-      flex: 0 0 auto;
-      padding: 0.5rem 0.95rem;
-      border-radius: var(--radius-pill);
-      border: 1.5px solid var(--border-light);
-      background: #F8F8FA;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink-charcoal);
-      transition: var(--transition-smooth);
-    }
-
-    .filter-chip:hover {
-      border-color: var(--ink-black);
-    }
-
-    .filter-chip.active {
-      background: var(--bg-pink-mid);
-      border-color: var(--ink-black);
-      color: var(--ink-black);
-      box-shadow: 2px 2px 0 var(--ink-black);
-    }
-
-    .shutter-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--border-light);
-    }
-
-    .shutter-tools {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-shutter {
-      background: var(--accent-pink);
-      color: #FFFFFF;
-      font-weight: 800;
-      font-size: 0.98rem;
-      padding: 0.85rem 1.8rem;
-      border-radius: var(--radius-pill);
-      border: 2px solid var(--ink-black);
-      box-shadow: 4px 4px 0 var(--ink-black);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      transition: var(--transition-smooth);
-    }
-
-    .btn-shutter:hover:not(:disabled) {
-      background: var(--accent-pink-dark);
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--ink-black);
-    }
-
-    .btn-shutter:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* Right Sidebar: Session Config & Live Shot Slots */
-    .sidebar-panel {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .layout-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.55rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .layout-btn {
-      padding: 0.65rem 0.75rem;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border-light);
-      background: #FAFAFB;
-      text-align: left;
-      transition: var(--transition-smooth);
-    }
-
-    .layout-btn strong {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--ink-black);
-    }
-
-    .layout-btn span {
-      font-size: 0.74rem;
-      color: var(--ink-gray);
-    }
-
-    .layout-btn.active {
-      background: var(--bg-pink-soft);
-      border-color: var(--ink-black);
-      box-shadow: 3px 3px 0 var(--ink-black);
-    }
-
-    .shot-slots-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.65rem;
-    }
-
-    .shot-slot {
-      aspect-ratio: 4 / 3;
-      border-radius: var(--radius-sm);
-      border: 1.5px dashed #C7C7CC;
-      background: #F5F5F7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--ink-gray);
-    }
-
-    .shot-slot.filled {
-      border-style: solid;
-      border-color: var(--ink-black);
-    }
-
-    .shot-slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .shot-slot-num {
-      position: absolute;
-      bottom: 5px;
-      left: 6px;
-      background: rgba(20, 20, 20, 0.75);
-      color: #FFF;
-      font-size: 0.68rem;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    /* ==========================================================================
-       8. POST-CAPTURE RESULT & PHOTOSTRIP CUSTOMIZER
-       ========================================================================== */
-    .result-workspace {
-      display: none;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      align-items: start;
-    }
-
-    .result-workspace.active {
-      display: grid;
-      animation: fadeSlideUp 0.4s ease forwards;
-    }
-
-    .preview-stage {
-      background: repeating-conic-gradient(#F3F3F6 0% 25%, #FFFFFF 0% 50%) 50% / 20px 20px;
-      border: 2px solid var(--ink-black);
-      border-radius: var(--radius-lg);
-      padding: 2rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 460px;
-    }
-
-    #finalStripCanvas {
-      max-width: 100%;
-      max-height: 620px;
-      width: auto;
-      height: auto;
-      border-radius: 6px;
-      box-shadow: 0 18px 40px rgba(20, 20, 20, 0.18);
-      transition: var(--transition-smooth);
-    }
-
-    .editor-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .frame-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.6rem;
-    }
-
-    .frame-btn {
-      padding: 0.7rem 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border-light);
-      background: #FFFFFF;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-size: 0.84rem;
-      font-weight: 600;
-      text-align: left;
-      transition: var(--transition-smooth);
-    }
-
-    .frame-btn:hover {
-      border-color: var(--ink-black);
-    }
-
-    .frame-btn.active {
-      border-color: var(--ink-black);
-      background: var(--bg-pink-soft);
-      box-shadow: 3px 3px 0 var(--ink-black);
-    }
-
-    .frame-swatch {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1.5px solid var(--ink-black);
-      flex-shrink: 0;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 0.72rem 0.95rem;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border-light);
-      font-size: 0.92rem;
-      transition: var(--transition-smooth);
-    }
-
-    .input-field:focus {
-      outline: none;
-      border-color: var(--ink-black);
-      background: #FFFDFD;
-    }
-
-    .inline-row {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .checkbox-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      background: #F5F5F7;
-      padding: 0.55rem 0.9rem;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-    }
-
-    .action-buttons-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--border-light);
-    }
-
-    /* ==========================================================================
-       9. GALLERY SECTION
-       ========================================================================== */
-    .gallery-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 1.4rem;
-    }
-
-    .gallery-item {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      transition: var(--transition-smooth);
-    }
-
-    .gallery-item:hover {
-      border-color: var(--ink-black);
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .gallery-thumb-wrap {
-      width: 100%;
-      height: 270px;
-      background: #F5F5F7;
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: zoom-in;
-      padding: 0.5rem;
-    }
-
-    .gallery-thumb-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .gallery-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--ink-gray);
-      font-family: var(--font-mono);
-    }
-
-    .gallery-card-actions {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    .gallery-card-actions button {
-      flex: 1;
-      justify-content: center;
-      padding: 0.55rem 0.6rem;
-      font-size: 0.8rem;
-    }
-
-    .empty-state {
-      text-align: center;
-      background: #FFFFFF;
-      border: 2px dashed var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 4rem 1.5rem;
-    }
-
-    .empty-state h3 {
-      font-size: 1.25rem;
-      margin: 0.75rem 0 0.4rem;
-    }
-
-    .empty-state p {
-      color: var(--ink-gray);
-      margin-bottom: 1.5rem;
-    }
-
-    /* ==========================================================================
-       10. ABOUT SECTION
-       ========================================================================== */
-    .about-container {
-      max-width: 900px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .about-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .about-card h2 {
-      font-size: 1.65rem;
-      font-weight: 800;
-      margin-bottom: 0.75rem;
-    }
-
-    .about-card h3 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .steps-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-    }
-
-    .step-box {
-      background: var(--bg-pink-soft);
-      border: 1.5px solid var(--border-pink);
-      border-radius: var(--radius-md);
-      padding: 1.15rem;
-    }
-
-    .step-num {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.8rem;
-      background: var(--ink-black);
-      color: #FFFFFF;
-      padding: 2px 8px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-bottom: 0.5rem;
-    }
-
-    .tech-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
-
-    .tech-badge {
-      background: #F5F5F7;
-      border: 1.5px solid var(--border-light);
-      padding: 0.45rem 0.9rem;
-      border-radius: var(--radius-pill);
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    /* ==========================================================================
-       11. MODAL LIGHTBOX & TOAST NOTIFICATION
-       ========================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 20, 20, 0.82);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      z-index: 300;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-      animation: fadeSlideUp 0.25s ease;
-    }
-
-    .modal-box {
-      background: #FFFFFF;
-      border: 2px solid var(--ink-black);
-      border-radius: var(--radius-lg);
-      max-width: 520px;
-      width: 100%;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      max-height: 92vh;
-    }
-
-    .modal-img-wrap {
-      overflow-y: auto;
-      max-height: 68vh;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      background: #F5F5F7;
-      padding: 0.75rem;
-      border-radius: var(--radius-sm);
-    }
-
-    .modal-img-wrap img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 4px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: var(--ink-black);
-      color: #FFFFFF;
-      padding: 0.8rem 1.25rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.88rem;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-      transform: translateY(120%);
-      opacity: 0;
-      transition: var(--transition-smooth);
-      z-index: 400;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    footer {
-      text-align: center;
-      padding: 1.5rem;
-      font-size: 0.84rem;
-      color: var(--ink-gray);
-      border-top: 1px solid var(--border-light);
-      background: rgba(255, 255, 255, 0.7);
-    }
-
-    /* ==========================================================================
-       12. RESPONSIVE BREAKPOINTS (Tablet & Smartphone)
-       ========================================================================== */
-    @media (max-width: 920px) {
-      .hero-grid,
-      .booth-workspace,
-      .result-workspace.active {
-        grid-template-columns: 1fr;
-      }
-
-      .hero-visual {
-        min-height: 360px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .nav-container {
-        justify-content: center;
-      }
-
-      .nav-btn {
-        padding: 0.45rem 0.75rem;
-        font-size: 0.82rem;
-      }
-
-      .action-buttons-grid,
-      .frame-grid,
-      .layout-options {
-        grid-template-columns: 1fr;
-      }
-
-      .shutter-bar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .btn-shutter {
-        justify-content: center;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIRTUAL BOOTH - Capture Your Best Moments</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #faf9f6;
+            --primary: #ffb7c5;
+            --primary-dark: #e89fb0;
+            --text-main: #2b2b2b;
+            --text-muted: #666666;
+            --accent: #2b2b2b;
+            --card-bg: #ffffff;
+            --border-color: #e5e3de;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: #ff8fa3;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Views / Pages */
+        .view {
+            display: none;
+            flex: 1;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .view.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Landing Page (Home) */
+        #home {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 5%;
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-badge {
+            background-color: var(--primary);
+            color: #5c3a42;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size.size: 3.5rem;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            color: var(--accent);
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background-color: #000;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--accent);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+            color: var(--accent);
+        }
+
+        /* Booth Page */
+        #booth {
+            padding: 2rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .booth-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .booth-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .camera-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .camera-box {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        video, canvas.preview-canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1); /* Efek cermin */
+        }
+
+        /* Filter classes */
+        .filter-vintage { filter: sepia(0.5) contrast(1.2) brightness(0.9); }
+        .filter-bw { filter: grayscale(100%) contrast(1.3); }
+        .filter-sepia { filter: sepia(100%); }
+        .filter-softpink { filter: hue-rotate(310deg) saturate(1.4) brightness(1.1); }
+        .filter-warm { filter: sepia(0.3) saturate(1.5) hue-rotate(-10deg); }
+        .filter-cool { filter: hue-rotate(180deg) saturate(1.2); }
+        .filter-retro { filter: contrast(1.4) saturate(0.8) sepia(0.3); }
+
+        .countdown-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 6rem;
+            font-weight: 700;
+            color: white;
+            font-family: 'Playfair Display', serif;
+            display: none;
+            z-index: 10;
+        }
+
+        .shutter-flash {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes flashAnim {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .camera-controls {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Control Panels (Sidebar) */
+        .control-sidebar {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .control-group h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-grid, .frame-grid, .layout-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .option-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-dark);
+        }
+
+        .option-btn.active {
+            background: var(--primary);
+            color: #5c3a42;
+            border-color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* Result View */
+        #result-view {
+            padding: 2rem 5%;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            align-items: center;
+            text-align: center;
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .canvas-preview-container {
+            max-height: 550px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        #finalCanvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Gallery View */
+        #gallery {
+            padding: 2rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .gallery-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .gallery-img-wrap {
+            background: #eee;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .gallery-img-wrap img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        .gallery-footer {
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .gallery-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .icon-btn:hover { color: #d9534f; }
+
+        .empty-gallery {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+        }
+
+        /* About View */
+        #about {
+            padding: 3rem 5%;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .about-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            line-height: 1.7;
+        }
+
+        .about-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .about-card h3 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .about-card p, .about-card ul {
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .about-card ul {
+            padding-left: 1.5rem;
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 2rem;
+        }
+
+        .lightbox.active { display: flex; }
+
+        .lightbox-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .lightbox-content img {
+            max-height: 70vh;
+            width: auto;
+            border-radius: 6px;
+        }
+
+        .close-lightbox {
+            position: absolute;
+            top: 10px; right: 15px;
+            background: none; border: none;
+            font-size: 1.5rem; cursor: pointer;
+        }
+
+        /* Footer info */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+            background: white;
+        }
+    </style>
 </head>
 <body>
 
-  <!-- ========================================================================
-       NAVIGATION BAR
-       ======================================================================== -->
-  <header class="navbar">
-    <div class="nav-container">
-      <div class="brand" data-nav="home" role="button" tabindex="0" aria-label="Ke Halaman Utama VIRTUAL BOOTH">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
-          </svg>
-        </div>
-        <div class="brand-title">
-          VIRTUAL BOOTH <span class="brand-tag">DIGI-CAM</span>
-        </div>
-      </div>
+    <!-- Header & Navigasi -->
+    <header>
+        <div class="logo">VIRTUAL<span>BOOTH</span></div>
+        <nav>
+            <ul>
+                <li><a onclick="switchView('home')" class="nav-link active" data-target="home">Home</a></li>
+                <li><a onclick="switchView('booth')" class="nav-link" data-target="booth">Booth</a></li>
+                <li><a onclick="switchView('gallery')" class="nav-link" data-target="gallery">Gallery</a></li>
+                <li><a onclick="switchView('about')" class="nav-link" data-target="about">About</a></li>
+            </ul>
+        </nav>
+    </header>
 
-      <nav class="nav-links" aria-label="Navigasi Utama">
-        <button class="nav-btn active" data-nav="home">Home</button>
-        <button class="nav-btn" data-nav="booth">Booth</button>
-        <button class="nav-btn" data-nav="gallery">
-          Gallery <span class="gallery-badge" id="galleryCountBadge">0</span>
-        </button>
-        <button class="nav-btn" data-nav="about">About</button>
-      </nav>
+    <!-- 1. Halaman Utama (Home) -->
+    <section id="home" class="view active">
+        <div class="hero-content">
+            <div class="hero-badge">✨ Modern Digital Photobooth</div>
+            <h1>Capture Your Best Moments</h1>
+            <p>Abadikan momen terbaikmu dengan mudah secara langsung dari perangkatmu. Pilih filter aesthetic, bingkai unik, dan simpan hasilnya selamanya!</p>
+            <button class="btn" onclick="switchView('booth')">START PHOTOBOOTH 📸</button>
+        </div>
+    </section>
+
+    <!-- 2. Halaman Kamera & Booth -->
+    <section id="booth" class="view">
+        <div class="booth-container">
+            <div class="camera-section">
+                <div class="camera-box" id="cameraBox">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <div class="countdown-overlay" id="countdownOverlay">3</div>
+                    <div class="shutter-flash" id="shutterFlash"></div>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn" id="startCaptureBtn" onclick="startPhotoSession()">Mulai Foto 📷</button>
+                    <button class="btn btn-secondary" onclick="switchCamera()">Ganti Kamera 🔄</button>
+                </div>
+            </div>
+
+            <!-- Panel Pengaturan (Filter, Frame, Layout) -->
+            <div class="control-sidebar">
+                <div class="control-group">
+                    <h3>Filter Foto</h3>
+                    <div class="filter-grid">
+                        <button class="option-btn active" onclick="setFilter('none', this)">Original</button>
+                        <button class="option-btn" onclick="setFilter('filter-vintage', this)">Vintage</button>
+                        <button class="option-btn" onclick="setFilter('filter-bw', this)">B & W</button>
+                        <button class="option-btn" onclick="setFilter('filter-sepia', this)">Sepia</button>
+                        <button class="option-btn" onclick="setFilter('filter-softpink', this)">Soft Pink</button>
+                        <button class="option-btn" onclick="setFilter('filter-warm', this)">Warm</button>
+                        <button class="option-btn" onclick="setFilter('filter-cool', this)">Cool</button>
+                        <button class="option-btn" onclick="setFilter('filter-retro', this)">Retro</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Pilihan Frame</h3>
+                    <div class="frame-grid">
+                        <button class="option-btn active" onclick="setFrame('classic', this)">Classic White</button>
+                        <button class="option-btn" onclick="setFrame('pink', this)">Pink Aesthetic</button>
+                        <button class="option-btn" onclick="setFrame('black', this)">Black Minimal</button>
+                        <button class="option-btn" onclick="setFrame('vintage', this)">Vintage Film</button>
+                        <button class="option-btn" onclick="setFrame('retro', this)">Retro Strip</button>
+                        <button class="option-btn" onclick="setFrame('cute', this)">Cute Sticker</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Layout Foto</h3>
+                    <div class="layout-grid">
+                        <button class="option-btn" onclick="setLayout(2, this)">2 Foto</button>
+                        <button class="option-btn" onclick="setLayout(3, this)">3 Foto</button>
+                        <button class="option-btn active" onclick="setLayout(4, this)">4 Vertikal</button>
+                        <button class="option-btn" onclick="setLayout('grid4', this)">4 Grid</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Halaman Hasil Foto (Result View) -->
+    <section id="result-view" class="view">
+        <div class="result-card">
+            <h2 class="section-title" style="margin-bottom: 0;">Hasil Photostrip Kamu! ✨</h2>
+            <div class="canvas-preview-container">
+                <canvas id="finalCanvas"></canvas>
+            </div>
+            <div class="result-actions">
+                <button class="btn" onclick="downloadPhoto()">Unduh Foto 💾</button>
+                <button class="btn btn-secondary" onclick="sharePhoto()" id="shareBtn">Bagikan 🔗</button>
+                <button class="btn btn-secondary" onclick="switchView('booth'); startCamera();">Foto Ulang 🔄</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Halaman Galeri (Gallery) -->
+    <section id="gallery" class="view">
+        <h2 class="section-title">Galeri Foto Saya</h2>
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Data galeri akan dimuat melalui JavaScript -->
+        </div>
+    </section>
+
+    <!-- 5. Halaman About -->
+    <section id="about" class="view">
+        <div class="about-card">
+            <h2>Tentang VIRTUAL BOOTH</h2>
+            <p><strong>Virtual Booth</strong> adalah aplikasi photobooth digital interaktif berbasis web yang dirancang untuk memberikan pengalaman berfoto seperti booth fisik profesional secara langsung melalui browser perangkat Anda.</p>
+            
+            <h3>Tujuan Pembuatan</h3>
+            <p>Aplikasi ini dibuat sebagai sarana eksplorasi teknologi web modern (HTML5 Canvas, MediaDevices API, LocalStorage) yang dikemas dengan antarmuka estetis, ringan, dan menyenangkan.</p>
+
+            <h3>Cara Penggunaan</h3>
+            <ul>
+                <li>Masuk ke menu <strong>Booth</strong> dan izinkan akses kamera perangkat.</li>
+                <li>Pilih filter warna, bingkai (*frame*), serta tata letak (*layout*) sesuai selera.</li>
+                <li>Klik tombol <strong>Mulai Foto</strong> dan bersiaplah bergaya mengikuti hitung mundur otomatis.</li>
+                <li>Unduh hasil photostrip atau simpan ke dalam galeri browser Anda!</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Lightbox Modal untuk Galeri -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button class="close-lightbox" onclick="closeLightbox()">&times;</button>
+            <img id="lightboxImg" src="" alt="Zoomed Photo">
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn" id="lightboxDownload">Unduh Foto</button>
+                <button class="btn btn-secondary" id="lightboxDelete" style="color: #d9534f; border-color: #d9534f;">Hapus</button>
+            </div>
+        </div>
     </div>
-  </header>
 
-  <main>
-    <!-- ======================================================================
-         1. HOME / LANDING PAGE
-         ====================================================================== -->
-    <section id="view-home" class="view-section active" aria-labelledby="heroHeading">
-      <div class="hero-grid">
-        <div>
-          <div class="hero-pill">
-            <span>✦</span> DIGITAL PHOTO STUDIO • RETRO &amp; AESTHETIC
-          </div>
-          <h1 id="heroHeading" class="hero-title">
-            Capture Your <span>Best Moments</span>
-          </h1>
-          <p class="hero-desc">
-            Rasakan pengalaman photobooth studio langsung dari browser kamu. Pilih filter estetik, atur layout photostrip klasik hingga grid modern, tambahkan frame &amp; caption unik, lalu unduh hasilnya dalam kualitas tinggi!
-          </p>
-          <div class="hero-actions">
-            <button class="btn-primary" id="startPhotoboothBtn">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <circle cx="12" cy="12" r="9"></circle>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              START PHOTOBOOTH
-            </button>
-            <button class="btn-secondary" data-nav="gallery">
-              Lihat Gallery Tersimpan
-            </button>
-          </div>
-          <div class="hero-stats">
-            <div class="stat-item">
-              <strong>8 Filters</strong>
-              <span>Live Real-time</span>
-            </div>
-            <div class="stat-item">
-              <strong>6 Frames</strong>
-              <span>Retro &amp; Cute</span>
-            </div>
-            <div class="stat-item">
-              <strong>4 Layouts</strong>
-              <span>Strip &amp; Grid</span>
-            </div>
-          </div>
-        </div>
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 VIRTUAL BOOTH. Dibuat dengan semangat untuk Tugas Informatika.</p>
+    </footer>
 
-        <!-- Ilustrasi Preview Photostrip (Vektor/CSS Mockup) -->
-        <div class="hero-visual" aria-hidden="true">
-          <div class="strip-card-demo">
-            <div class="sticker-badge">SNAP! 3..2..1</div>
-            <div class="demo-slot s1">
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
-                <line x1="9" y1="9" x2="9.01" y2="9"></line>
-                <line x1="15" y1="9" x2="15.01" y2="9"></line>
-              </svg>
-            </div>
-            <div class="demo-slot s2">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8">
-                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"></path>
-              </svg>
-            </div>
-            <div class="demo-slot s3">
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-              </svg>
-            </div>
-            <div class="demo-footer">VIRTUAL BOOTH • 2026</div>
-          </div>
+    <!-- JavaScript Logika Aplikasi -->
+    <script>
+        let video = document.getElementById('videoElement');
+        let currentStream = null;
+        let useFrontCamera = true;
+        let currentFilter = 'none';
+        let currentFrame = 'classic';
+        let currentLayout = 4; // default 4 vertikal
+        let capturedImages = [];
+        let finalDataUrl = '';
 
-          <div class="strip-card-demo pink-variant">
-            <div class="demo-slot s2"></div>
-            <div class="demo-slot s1"></div>
-            <div class="demo-slot s3"></div>
-            <div class="demo-footer">PINK EDITION ♥</div>
-          </div>
-        </div>
-      </div>
+        // Navigasi Single-Page Application (SPA)
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            const activeLink = document.querySelector(`[data-target="${viewId}"]`);
+            if(activeLink) activeLink.classList.add('active');
 
-      <div class="features-row">
-        <div class="feature-box">
-          <div class="feature-icon">📸</div>
-          <h3>Auto-Timer Photobooth</h3>
-          <p>Hitung mundur otomatis 3-2-1 untuk setiap jepretan dengan efek flash seperti bilik foto sungguhan.</p>
-        </div>
-        <div class="feature-box">
-          <div class="feature-icon">🎨</div>
-          <h3>Live Filter &amp; Frame</h3>
-          <p>Ubah nuansa foto dari Vintage, Sepia, hingga Soft Pink serta hias dengan 6 pilihan bingkai estetik.</p>
-        </div>
-        <div class="feature-box">
-          <div class="feature-icon">💾</div>
-          <h3>Simpan &amp; Unduh HD</h3>
-          <p>Unduh hasil photostrip dalam format PNG/JPG atau simpan otomatis di galeri browser lokal kamu.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         2. BOOTH (LIVE CAMERA & POST-CAPTURE STUDIO)
-         ====================================================================== -->
-    <section id="view-booth" class="view-section" aria-labelledby="boothHeading">
-      <div class="booth-header">
-        <div>
-          <h2 id="boothHeading">Virtual Photo Studio</h2>
-          <p style="color: var(--ink-gray); font-size: 0.92rem;">Atur pose terbaikmu, pilih filter &amp; layout, lalu tekan tombol ambil foto.</p>
-        </div>
-        <div class="step-indicator" id="boothStatusBadge">
-          <span class="step-dot"></span>
-          <span id="boothStatusText">Tahap 1: Siapkan Kamera</span>
-        </div>
-      </div>
-
-      <!-- STAGE A: LIVE CAMERA CAPTURE -->
-      <div class="booth-workspace" id="captureWorkspace">
-        <div class="camera-card">
-          <div class="viewport-wrapper">
-            <video id="cameraVideo" class="mirrored" autoplay playsinline muted></video>
-
-            <!-- Top HUD -->
-            <div class="camera-hud-top">
-              <div class="hud-pill">
-                <span class="rec-dot"></span>
-                <span id="activeFilterLabel">FILTER: ORIGINAL</span>
-              </div>
-              <div class="hud-pill" id="shotCounterHud">
-                FOTO: 0 / 4
-              </div>
-            </div>
-
-            <!-- Countdown Overlay -->
-            <div class="countdown-overlay" id="countdownOverlay">
-              <div class="countdown-number" id="countdownNumber">3</div>
-              <div class="countdown-sub" id="countdownSubText">Bersiap untuk foto ke-1!</div>
-            </div>
-
-            <!-- Shutter Flash Effect -->
-            <div class="shutter-flash" id="shutterFlash"></div>
-
-            <!-- Error / Permission Overlay -->
-            <div class="camera-overlay-msg" id="cameraErrorOverlay">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFB7C5" stroke-width="2">
-                <path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-              </svg>
-              <h3 id="cameraErrorTitle">Mengaktifkan Kamera...</h3>
-              <p id="cameraErrorDesc">Mohon izinkan akses kamera pada pop-up browser agar kamu dapat menggunakan Virtual Booth.</p>
-              <button class="btn-pink" id="retryCameraBtn">Aktifkan / Coba Lagi Kamera</button>
-            </div>
-          </div>
-
-          <!-- Camera Controls -->
-          <div class="camera-controls">
-            <div>
-              <span class="control-group-label">Pilih Filter Foto (Live Preview)</span>
-              <div class="filter-scroll" id="filterSelector" role="radiogroup" aria-label="Pilihan Filter Foto">
-                <!-- Diisi otomatis via JavaScript -->
-              </div>
-            </div>
-
-            <div class="shutter-bar">
-              <div class="shutter-tools">
-                <button class="btn-secondary" id="switchCameraBtn" title="Ganti Kamera Depan / Belakang">
-                  🔄 Ganti Kamera
-                </button>
-                <button class="btn-secondary" id="toggleMirrorBtn" title="Balik Cermin Horizontal">
-                  🪞 Mirror: ON
-                </button>
-              </div>
-
-              <button class="btn-shutter" id="startSessionBtn" disabled>
-                📸 Ambil Foto (<span id="btnShotCount">4</span>x)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Sidebar: Layout Selection & Live Captured Slots -->
-        <aside class="sidebar-panel">
-          <span class="control-group-label">1. Pilih Layout Photostrip</span>
-          <div class="layout-options" id="layoutSelector">
-            <button class="layout-btn" data-layout="v2" data-shots="2">
-              <strong>2 Foto Vertikal</strong>
-              <span>2x pose klasik</span>
-            </button>
-            <button class="layout-btn" data-layout="v3" data-shots="3">
-              <strong>3 Foto Vertikal</strong>
-              <span>3x pose strip</span>
-            </button>
-            <button class="layout-btn active" data-layout="v4" data-shots="4">
-              <strong>4 Foto Vertikal</strong>
-              <span>4x pose standar</span>
-            </button>
-            <button class="layout-btn" data-layout="g4" data-shots="4">
-              <strong>4 Foto Grid</strong>
-              <span>Grid 2x2 modern</span>
-            </button>
-          </div>
-
-          <span class="control-group-label">2. Progress Jepretan Sesi Ini</span>
-          <div class="shot-slots-grid" id="shotSlotsContainer">
-            <!-- Slot preview foto yang baru diambil muncul di sini -->
-          </div>
-        </aside>
-      </div>
-
-      <!-- STAGE B: POST-CAPTURE STUDIO EDITOR & RESULT -->
-      <div class="result-workspace" id="resultWorkspace">
-        <!-- Left: Live Rendered Photostrip Canvas -->
-        <div class="preview-stage">
-          <canvas id="finalStripCanvas"></canvas>
-          <p style="font-size: 0.8rem; color: var(--ink-gray); margin-top: 0.85rem; font-family: var(--font-mono);">
-            PREVIEW HASIL AKHIR (HIGH RESOLUTION)
-          </p>
-        </div>
-
-        <!-- Right: Frame, Caption, Format & Action Buttons -->
-        <div class="editor-card">
-          <div>
-            <span class="control-group-label">1. Pilih Frame Photobooth</span>
-            <div class="frame-grid" id="frameSelector">
-              <!-- Diisi via JS -->
-            </div>
-          </div>
-
-          <div>
-            <span class="control-group-label">2. Filter Ulang (Opsional)</span>
-            <div class="filter-scroll" id="resultFilterSelector">
-              <!-- Diisi via JS -->
-            </div>
-          </div>
-
-          <div>
-            <span class="control-group-label">3. Teks Caption &amp; Stamp</span>
-            <input type="text" id="captionInput" class="input-field" maxlength="34" placeholder="Tulis caption singkat (mis. Besties Day Out ✨)" value="VIRTUAL BOOTH • MEMORIES" />
-            <div class="inline-row" style="margin-top: 0.65rem;">
-              <label class="checkbox-pill">
-                <input type="checkbox" id="showDateCheckbox" checked />
-                Tampilkan Tanggal Otomatis
-              </label>
-              <select id="formatSelect" class="input-field" style="width: auto; padding: 0.5rem 0.85rem; font-weight: 600;">
-                <option value="png">Format: PNG (HD)</option>
-                <option value="jpeg">Format: JPG (Ringan)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="action-buttons-grid">
-            <button class="btn-primary" id="downloadPhotoBtn">
-              ⬇️ Download Photo
-            </button>
-            <button class="btn-pink" id="saveGalleryBtn">
-              💖 Simpan ke Gallery
-            </button>
-            <button class="btn-secondary" id="retakeBtn">
-              🔄 Retake (Ulangi)
-            </button>
-            <button class="btn-secondary" id="sharePhotoBtn">
-              📤 Share
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         3. GALLERY SECTION
-         ====================================================================== -->
-    <section id="view-gallery" class="view-section" aria-labelledby="galleryHeading">
-      <div class="gallery-header">
-        <div>
-          <h2 id="galleryHeading" style="font-size: 1.75rem; font-weight: 800;">Your Photo Gallery</h2>
-          <p style="color: var(--ink-gray); font-size: 0.92rem;">Koleksi photostrip yang tersimpan otomatis di browser perangkatmu.</p>
-        </div>
-        <button class="btn-primary" data-nav="booth">
-          + Ambil Foto Baru
-        </button>
-      </div>
-
-      <div id="galleryGridContainer" class="gallery-grid">
-        <!-- Item galeri di-render dari LocalStorage -->
-      </div>
-
-      <div id="galleryEmptyState" class="empty-state" style="display: none;">
-        <div style="font-size: 2.75rem;">🎞️</div>
-        <h3>Gallery Masih Kosong</h3>
-        <p>Kamu belum menyimpan hasil photobooth apa pun. Yuk mulai sesi foto pertamamu!</p>
-        <button class="btn-primary" data-nav="booth">Mulai Foto Sekarang</button>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         4. ABOUT SECTION
-         ====================================================================== -->
-    <section id="view-about" class="view-section" aria-labelledby="aboutHeading">
-      <div class="about-container">
-        <div class="about-card">
-          <div class="hero-pill" style="margin-bottom: 0.75rem;">TENTANG APLIKASI</div>
-          <h2 id="aboutHeading">Apa itu VIRTUAL BOOTH?</h2>
-          <p style="color: var(--ink-charcoal); margin-bottom: 1rem;">
-            <strong>VIRTUAL BOOTH</strong> adalah aplikasi photobooth digital berbasis web yang menghadirkan keseruan bilik foto klasik langsung ke layar smartphone, tablet, maupun laptop. Pengguna dapat berpose di depan kamera perangkat, menerapkan filter warna secara langsung, mengambil rangkaian foto otomatis dengan hitung mundur, menghiasnya dengan beragam bingkai estetik, dan mengunduh hasilnya seketika.
-          </p>
-          <p style="color: var(--ink-gray); font-size: 0.94rem;">
-            Aplikasi ini dirancang sebagai media pembelajaran dan proyek kreatif <strong>Informatika</strong> untuk mendemonstrasikan bagaimana API peramban modern dapat mengolah perangkat keras kamera serta grafis piksel secara real-time tanpa memerlukan server eksternal.
-          </p>
-        </div>
-
-        <div class="about-card">
-          <h3>📖 Cara Menggunakan Virtual Booth</h3>
-          <div class="steps-list">
-            <div class="step-box">
-              <span class="step-num">LANGKAH 01</span>
-              <h4 style="margin-bottom: 0.3rem;">Izinkan Kamera</h4>
-              <p style="font-size: 0.85rem; color: var(--ink-gray);">Klik <strong>START PHOTOBOOTH</strong> dan berikan izin akses kamera pada browser.</p>
-            </div>
-            <div class="step-box">
-              <span class="step-num">LANGKAH 02</span>
-              <h4 style="margin-bottom: 0.3rem;">Pilih Filter &amp; Layout</h4>
-              <p style="font-size: 0.85rem; color: var(--ink-gray);">Tentukan filter favorit serta jumlah foto (2, 3, 4 vertikal, atau 4 grid).</p>
-            </div>
-            <div class="step-box">
-              <span class="step-num">LANGKAH 03</span>
-              <h4 style="margin-bottom: 0.3rem;">Pose Otomatis 3-2-1</h4>
-              <p style="font-size: 0.85rem; color: var(--ink-gray);">Tekan tombol ambil foto dan bergaya setiap kali hitungan mundur selesai.</p>
-            </div>
-            <div class="step-box">
-              <span class="step-num">LANGKAH 04</span>
-              <h4 style="margin-bottom: 0.3rem;">Hias &amp; Unduh</h4>
-              <p style="font-size: 0.85rem; color: var(--ink-gray);">Pilih frame, tulis caption, lalu unduh sebagai PNG/JPG atau simpan ke Gallery.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="about-card">
-          <h3>⚙️ Teknologi Web yang Digunakan</h3>
-          <div class="tech-badges">
-            <span class="tech-badge">HTML5 Semantic</span>
-            <span class="tech-badge">CSS3 Grid &amp; Flexbox</span>
-            <span class="tech-badge">Vanilla JavaScript (ES6+)</span>
-            <span class="tech-badge">Web MediaDevices API (getUserMedia)</span>
-            <span class="tech-badge">HTML5 Canvas 2D API</span>
-            <span class="tech-badge">Web Storage API (LocalStorage)</span>
-            <span class="tech-badge">Web Share API</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Lightbox Modal untuk melihat foto Gallery lebih besar -->
-  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Pratinjau Foto Besar">
-    <div class="modal-box">
-      <div class="modal-img-wrap">
-        <img id="lightboxImage" src="" alt="Preview Photostrip Ukuran Penuh" />
-      </div>
-      <div class="inline-row" style="width: 100%; justify-content: space-between;">
-        <button class="btn-primary" id="lightboxDownloadBtn">⬇️ Download</button>
-        <button class="btn-secondary" id="lightboxCloseBtn">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
-
-  <footer>
-    <strong>VIRTUAL BOOTH</strong> — Digital Photobooth Web App &bull; Dibuat dengan HTML5, CSS3, &amp; Canvas API.
-  </footer>
-
-  <!-- ========================================================================
-       JAVASCRIPT APPLICATION LOGIC
-       ======================================================================== -->
-  <script>
-    /**
-     * VIRTUAL BOOTH — Complete Single-File Application Logic
-     * Mengelola navigasi SPA, akses kamera getUserMedia, filter real-time,
-     * sesi hitung mundur otomatis, rendering HTML5 Canvas untuk photostrip,
-     * pengunduhan file, Web Share API, dan penyimpanan galeri LocalStorage.
-     */
-    (function () {
-      'use strict';
-
-      /* ======================================================================
-         A. KONFIGURASI FILTER & FRAME
-         ====================================================================== */
-      const FILTERS = [
-        { id: 'original', name: 'Original', css: 'none' },
-        { id: 'vintage', name: 'Vintage', css: 'sepia(0.35) contrast(1.08) brightness(0.96) saturate(0.85)' },
-        { id: 'bw', name: 'Black & White', css: 'grayscale(1) contrast(1.22)' },
-        { id: 'sepia', name: 'Sepia', css: 'sepia(0.82) contrast(1.05)' },
-        { id: 'softpink', name: 'Soft Pink', css: 'brightness(1.06) contrast(0.96) saturate(1.18) hue-rotate(-14deg)' },
-        { id: 'warm', name: 'Warm', css: 'sepia(0.24) saturate(1.32) brightness(1.04)' },
-        { id: 'cool', name: 'Cool', css: 'hue-rotate(16deg) saturate(1.12) brightness(1.03) contrast(1.04)' },
-        { id: 'retro', name: 'Retro', css: 'contrast(1.25) saturate(1.35) sepia(0.22) brightness(0.95)' }
-      ];
-
-      const FRAMES = [
-        { id: 'classic-white', name: 'Classic White Frame', swatch: '#FFFFFF', bg: '#FFFFFF', text: '#141414', border: '#E5E5EA' },
-        { id: 'pink-aesthetic', name: 'Pink Aesthetic Frame', swatch: '#FFD1DC', bg: '#FFD1DC', text: '#141414', border: '#FF8FAB' },
-        { id: 'black-minimalist', name: 'Black Minimalist Frame', swatch: '#141414', bg: '#141414', text: '#FFFFFF', border: '#2C2C2E' },
-        { id: 'vintage-film', name: 'Vintage Film Frame', swatch: '#231F20', bg: '#1E1B18', text: '#F4D58D', border: '#3D352E' },
-        { id: 'retro-photostrip', name: 'Retro Photostrip', swatch: '#FFF3B0', bg: '#FFF8E7', text: '#141414', border: '#141414' },
-        { id: 'cute-sticker', name: 'Cute Sticker Frame', swatch: '#FFE5EC', bg: '#FFF0F5', text: '#D6336C', border: '#FF8FAB' }
-      ];
-
-      const STORAGE_KEY = 'virtual_booth_gallery_v1';
-
-      /* ======================================================================
-         B. STATE APLIKASI
-         ====================================================================== */
-      const state = {
-        currentView: 'home',
-        stream: null,
-        facingMode: 'user',
-        isMirrored: true,
-        selectedFilter: 'original',
-        selectedLayout: 'v4',
-        requiredShots: 4,
-        selectedFrame: 'classic-white',
-        capturedPhotos: [], // Menyimpan raw dataURL tanpa filter agar filter bisa diganti di editor
-        isCapturingSession: false,
-        galleryItems: [],
-        activeLightboxItem: null
-      };
-
-      /* ======================================================================
-         C. REFERENSI ELEMEN DOM
-         ====================================================================== */
-      const dom = {
-        navButtons: document.querySelectorAll('[data-nav]'),
-        views: document.querySelectorAll('.view-section'),
-        galleryCountBadge: document.getElementById('galleryCountBadge'),
-        startPhotoboothBtn: document.getElementById('startPhotoboothBtn'),
-
-        // Camera & Booth
-        boothStatusText: document.getElementById('boothStatusText'),
-        captureWorkspace: document.getElementById('captureWorkspace'),
-        resultWorkspace: document.getElementById('resultWorkspace'),
-        cameraVideo: document.getElementById('cameraVideo'),
-        cameraErrorOverlay: document.getElementById('cameraErrorOverlay'),
-        cameraErrorTitle: document.getElementById('cameraErrorTitle'),
-        cameraErrorDesc: document.getElementById('cameraErrorDesc'),
-        retryCameraBtn: document.getElementById('retryCameraBtn'),
-        activeFilterLabel: document.getElementById('activeFilterLabel'),
-        shotCounterHud: document.getElementById('shotCounterHud'),
-        countdownOverlay: document.getElementById('countdownOverlay'),
-        countdownNumber: document.getElementById('countdownNumber'),
-        countdownSubText: document.getElementById('countdownSubText'),
-        shutterFlash: document.getElementById('shutterFlash'),
-        filterSelector: document.getElementById('filterSelector'),
-        switchCameraBtn: document.getElementById('switchCameraBtn'),
-        toggleMirrorBtn: document.getElementById('toggleMirrorBtn'),
-        startSessionBtn: document.getElementById('startSessionBtn'),
-        btnShotCount: document.getElementById('btnShotCount'),
-        layoutSelector: document.getElementById('layoutSelector'),
-        shotSlotsContainer: document.getElementById('shotSlotsContainer'),
-
-        // Post-capture Result Editor
-        finalStripCanvas: document.getElementById('finalStripCanvas'),
-        frameSelector: document.getElementById('frameSelector'),
-        resultFilterSelector: document.getElementById('resultFilterSelector'),
-        captionInput: document.getElementById('captionInput'),
-        showDateCheckbox: document.getElementById('showDateCheckbox'),
-        formatSelect: document.getElementById('formatSelect'),
-        downloadPhotoBtn: document.getElementById('downloadPhotoBtn'),
-        saveGalleryBtn: document.getElementById('saveGalleryBtn'),
-        retakeBtn: document.getElementById('retakeBtn'),
-        sharePhotoBtn: document.getElementById('sharePhotoBtn'),
-
-        // Gallery & Lightbox
-        galleryGridContainer: document.getElementById('galleryGridContainer'),
-        galleryEmptyState: document.getElementById('galleryEmptyState'),
-        lightboxModal: document.getElementById('lightboxModal'),
-        lightboxImage: document.getElementById('lightboxImage'),
-        lightboxDownloadBtn: document.getElementById('lightboxDownloadBtn'),
-        lightboxCloseBtn: document.getElementById('lightboxCloseBtn'),
-        toastBox: document.getElementById('toastBox')
-      };
-
-      /* ======================================================================
-         D. UTILITAS NOTIFIKASI & NAVIGASI
-         ====================================================================== */
-      let toastTimer = null;
-      function showToast(message) {
-        dom.toastBox.textContent = message;
-        dom.toastBox.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          dom.toastBox.classList.remove('show');
-        }, 3000);
-      }
-
-      function navigateTo(viewName) {
-        state.currentView = viewName;
-
-        // Perbarui status tombol navigasi
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.nav === viewName);
-        });
-
-        // Tampilkan section aktif
-        dom.views.forEach((sec) => {
-          sec.classList.toggle('active', sec.id === `view-${viewName}`);
-        });
-
-        // Kelola kamera otomatis saat masuk/keluar halaman Booth
-        if (viewName === 'booth') {
-          if (!state.stream && dom.captureWorkspace.style.display !== 'none') {
-            initCamera();
-          }
-        } else {
-          stopCameraStream();
-        }
-
-        if (viewName === 'gallery') {
-          renderGallery();
-        }
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      /* ======================================================================
-         E. MANAJEMEN KAMERA (Web MediaDevices getUserMedia)
-         ====================================================================== */
-      function stopCameraStream() {
-        if (state.stream) {
-          state.stream.getTracks().forEach((track) => track.stop());
-          state.stream = null;
-          dom.cameraVideo.srcObject = null;
-        }
-      }
-
-      async function initCamera() {
-        // Cek apakah browser mendukung getUserMedia
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showCameraError(
-            'Browser Tidak Mendukung Kamera',
-            'Browser atau konteks halaman (HTTP non-localhost) tidak mendukung Web MediaDevices API. Gunakan Chrome, Edge, Firefox, atau Safari terbaru melalui HTTPS / localhost.'
-          );
-          return;
-        }
-
-        dom.cameraErrorOverlay.classList.remove('hidden');
-        dom.cameraErrorTitle.textContent = 'Menghubungkan Kamera...';
-        dom.cameraErrorDesc.textContent = 'Mohon klik "Allow / Izinkan" jika browser meminta izin akses kamera.';
-        dom.startSessionBtn.disabled = true;
-
-        stopCameraStream();
-
-        try {
-          const constraints = {
-            audio: false,
-            video: {
-              facingMode: { ideal: state.facingMode },
-              width: { ideal: 1280 },
-              height: { ideal: 960 }
+            if(viewId === 'booth') {
+                startCamera();
+            } else {
+                stopCamera();
             }
-          };
 
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
-          state.stream = stream;
-          dom.cameraVideo.srcObject = stream;
-          await dom.cameraVideo.play();
-
-          dom.cameraErrorOverlay.classList.add('hidden');
-          dom.startSessionBtn.disabled = false;
-          updateMirrorState();
-        } catch (err) {
-          console.error('Camera error:', err);
-          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-            showCameraError(
-              'Izin Kamera Ditolak',
-              'Akses kamera diblokir. Silakan klik ikon gembok/kamera di address bar browser kamu, izinkan kamera, lalu tekan tombol Coba Lagi.'
-            );
-          } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-            showCameraError(
-              'Kamera Tidak Ditemukan',
-              'Tidak ada perangkat kamera yang terdeteksi pada komputer atau ponsel kamu. Pastikan webcam terpasang dengan benar.'
-            );
-          } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
-            showCameraError(
-              'Kamera Sedang Digunakan',
-              'Kamera sedang dipakai oleh aplikasi lain (misalnya Zoom/Meet). Tutup aplikasi tersebut lalu coba lagi.'
-            );
-          } else {
-            showCameraError(
-              'Gagal Membuka Kamera',
-              `Terjadi kendala saat mengakses kamera (${err.message || err.name}). Pastikan membuka halaman ini melalui HTTPS atau localhost.`
-            );
-          }
-        }
-      }
-
-      function showCameraError(title, description) {
-        dom.cameraErrorTitle.textContent = title;
-        dom.cameraErrorDesc.textContent = description;
-        dom.cameraErrorOverlay.classList.remove('hidden');
-        dom.startSessionBtn.disabled = true;
-      }
-
-      function updateMirrorState() {
-        dom.cameraVideo.classList.toggle('mirrored', state.isMirrored);
-        dom.toggleMirrorBtn.textContent = `🪞 Mirror: ${state.isMirrored ? 'ON' : 'OFF'}`;
-      }
-
-      /* ======================================================================
-         F. RENDER UI FILTER, FRAME & SLOT JEPRETAN
-         ====================================================================== */
-      function renderFilterButtons() {
-        const createButtons = (container, onSelect) => {
-          container.innerHTML = '';
-          FILTERS.forEach((f) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = `filter-chip ${state.selectedFilter === f.id ? 'active' : ''}`;
-            btn.textContent = f.name;
-            btn.dataset.filterId = f.id;
-            btn.addEventListener('click', () => onSelect(f.id));
-            container.appendChild(btn);
-          });
-        };
-
-        createButtons(dom.filterSelector, (filterId) => {
-          applyFilter(filterId);
-        });
-
-        createButtons(dom.resultFilterSelector, (filterId) => {
-          applyFilter(filterId);
-          renderPhotostripCanvas();
-        });
-      }
-
-      function applyFilter(filterId) {
-        state.selectedFilter = filterId;
-        const filterObj = FILTERS.find((f) => f.id === filterId) || FILTERS[0];
-        dom.cameraVideo.style.filter = filterObj.css;
-        dom.activeFilterLabel.textContent = `FILTER: ${filterObj.name.toUpperCase()}`;
-
-        document.querySelectorAll('.filter-chip').forEach((chip) => {
-          chip.classList.toggle('active', chip.dataset.filterId === filterId);
-        });
-      }
-
-      function renderFrameButtons() {
-        dom.frameSelector.innerHTML = '';
-        FRAMES.forEach((frame) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `frame-btn ${state.selectedFrame === frame.id ? 'active' : ''}`;
-          btn.innerHTML = `
-            <span class="frame-swatch" style="background:${frame.swatch};"></span>
-            <span>${frame.name}</span>
-          `;
-          btn.addEventListener('click', () => {
-            state.selectedFrame = frame.id;
-            document.querySelectorAll('.frame-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderPhotostripCanvas();
-          });
-          dom.frameSelector.appendChild(btn);
-        });
-      }
-
-      function renderShotSlots() {
-        dom.shotSlotsContainer.innerHTML = '';
-        dom.btnShotCount.textContent = state.requiredShots;
-        dom.shotCounterHud.textContent = `FOTO: ${state.capturedPhotos.length} / ${state.requiredShots}`;
-
-        for (let i = 0; i < state.requiredShots; i++) {
-          const slot = document.createElement('div');
-          const photoData = state.capturedPhotos[i];
-          if (photoData) {
-            slot.className = 'shot-slot filled';
-            const filterObj = FILTERS.find((f) => f.id === state.selectedFilter) || FILTERS[0];
-            slot.innerHTML = `
-              <img src="${photoData}" alt="Jepretan ke-${i + 1}" style="filter:${filterObj.css};" />
-              <span class="shot-slot-num">#${i + 1}</span>
-            `;
-          } else {
-            slot.className = 'shot-slot';
-            slot.textContent = `Pose #${i + 1}`;
-          }
-          dom.shotSlotsContainer.appendChild(slot);
-        }
-      }
-
-      /* ======================================================================
-         G. SESI PENGAMBILAN FOTO OTOMATIS (COUNTDOWN 3-2-1 & FLASH)
-         ====================================================================== */
-      function sleep(ms) {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-      }
-
-      function triggerShutterFlash() {
-        dom.shutterFlash.classList.remove('flash-active');
-        void dom.shutterFlash.offsetWidth; // Force reflow agar animasi selalu terulang
-        dom.shutterFlash.classList.add('flash-active');
-      }
-
-      function captureSingleFrameFromVideo() {
-        const video = dom.cameraVideo;
-        const vw = video.videoWidth || 1280;
-        const vh = video.videoHeight || 960;
-
-        // Crop ke rasio standar 4:3 agar presisi di semua perangkat
-        const targetRatio = 4 / 3;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        const currentRatio = vw / vh;
-
-        if (currentRatio > targetRatio) {
-          sw = vh * targetRatio;
-          sx = (vw - sw) / 2;
-        } else {
-          sh = vw / targetRatio;
-          sy = (vh - sh) / 2;
+            if(viewId === 'gallery') {
+                renderGallery();
+            }
+            window.scrollTo(0, 0);
         }
 
-        const offCanvas = document.createElement('canvas');
-        offCanvas.width = 800;
-        offCanvas.height = 600;
-        const ctx = offCanvas.getContext('2d');
-
-        if (state.isMirrored) {
-          ctx.translate(offCanvas.width, 0);
-          ctx.scale(-1, 1);
-        }
-
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, offCanvas.width, offCanvas.height);
-        return offCanvas.toDataURL('image/png');
-      }
-
-      async function runPhotoboothSession() {
-        if (state.isCapturingSession || !state.stream) return;
-
-        state.isCapturingSession = true;
-        state.capturedPhotos = [];
-        renderShotSlots();
-
-        // Kunci tombol selama sesi berlangsung
-        dom.startSessionBtn.disabled = true;
-        dom.switchCameraBtn.disabled = true;
-        dom.toggleMirrorBtn.disabled = true;
-        dom.boothStatusText.textContent = 'Sedang Mengambil Foto...';
-
-        for (let shotIndex = 0; shotIndex < state.requiredShots; shotIndex++) {
-          dom.countdownOverlay.classList.add('active');
-          dom.countdownSubText.textContent = `Pose ke-${shotIndex + 1} dari ${state.requiredShots}`;
-
-          for (let count = 3; count >= 1; count--) {
-            dom.countdownNumber.textContent = count;
-            await sleep(850);
-          }
-
-          dom.countdownOverlay.classList.remove('active');
-          triggerShutterFlash();
-
-          const dataUrl = captureSingleFrameFromVideo();
-          state.capturedPhotos.push(dataUrl);
-          renderShotSlots();
-
-          // Jeda singkat antar foto sebelum pose berikutnya
-          if (shotIndex < state.requiredShots - 1) {
-            await sleep(750);
-          }
-        }
-
-        state.isCapturingSession = false;
-        dom.startSessionBtn.disabled = false;
-        dom.switchCameraBtn.disabled = false;
-        dom.toggleMirrorBtn.disabled = false;
-
-        // Pindah ke mode hasil & editor photostrip
-        await enterResultEditorStage();
-      }
-
-      async function enterResultEditorStage() {
-        dom.captureWorkspace.style.display = 'none';
-        dom.resultWorkspace.classList.add('active');
-        dom.boothStatusText.textContent = 'Tahap 2: Kustomisasi & Unduh';
-        renderFilterButtons();
-        await renderPhotostripCanvas();
-        showToast('✨ Sesi foto selesai! Pilih frame favoritmu.');
-      }
-
-      function resetToCaptureStage() {
-        state.capturedPhotos = [];
-        renderShotSlots();
-        dom.resultWorkspace.classList.remove('active');
-        dom.captureWorkspace.style.display = 'grid';
-        dom.boothStatusText.textContent = 'Tahap 1: Siapkan Kamera';
-        if (!state.stream) {
-          initCamera();
-        }
-      }
-
-      /* ======================================================================
-         H. HTML5 CANVAS COMPOSITOR (RENDER PHOTOSTRIP, FILTER, FRAME, STICKER)
-         ====================================================================== */
-      function loadImage(src) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = reject;
-          img.src = src;
-        });
-      }
-
-      async function renderPhotostripCanvas() {
-        if (!state.capturedPhotos.length) return;
-
-        const canvas = dom.finalStripCanvas;
-        const ctx = canvas.getContext('2d');
-        const layout = state.selectedLayout; // v2, v3, v4, g4
-        const frame = FRAMES.find((f) => f.id === state.selectedFrame) || FRAMES[0];
-        const filter = FILTERS.find((f) => f.id === state.selectedFilter) || FILTERS[0];
-
-        const loadedImages = await Promise.all(state.capturedPhotos.map(loadImage));
-
-        // Konfigurasi dimensi layout beresolusi tinggi
-        const isGrid = layout === 'g4';
-        const padX = frame.id === 'vintage-film' ? 54 : 36;
-        const padTop = 38;
-        const padBottom = 115;
-        const gap = 22;
-
-        let cols = isGrid ? 2 : 1;
-        let rows = isGrid ? 2 : loadedImages.length;
-        let photoW = isGrid ? 360 : 480;
-        let photoH = isGrid ? 270 : 360;
-
-        canvas.width = padX * 2 + cols * photoW + (cols - 1) * gap;
-        canvas.height = padTop + padBottom + rows * photoH + (rows - 1) * gap;
-
-        // 1. Gambar Latar Belakang Frame
-        ctx.fillStyle = frame.bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // 2. Ornamen Khusus Tiap Frame
-        drawFrameDecorations(ctx, canvas.width, canvas.height, frame.id);
-
-        // 3. Gambar Setiap Foto dengan Filter Terpilih
-        loadedImages.forEach((img, idx) => {
-          const col = isGrid ? idx % 2 : 0;
-          const row = isGrid ? Math.floor(idx / 2) : idx;
-          const x = padX + col * (photoW + gap);
-          const y = padTop + row * (photoH + gap);
-
-          ctx.save();
-          // Efek sudut membulat lembut untuk non-film frame
-          if (frame.id !== 'vintage-film') {
-            roundRectPath(ctx, x, y, photoW, photoH, 10);
-            ctx.clip();
-          }
-
-          ctx.filter = filter.css;
-          ctx.drawImage(img, x, y, photoW, photoH);
-          ctx.filter = 'none';
-          ctx.restore();
-
-          // Border tipis di sekeliling slot foto
-          ctx.strokeStyle = frame.id === 'black-minimalist' ? '#3A3A3C' : 'rgba(20, 20, 20, 0.18)';
-          ctx.lineWidth = 2;
-          if (frame.id !== 'vintage-film') {
-            roundRectPath(ctx, x, y, photoW, photoH, 10);
-            ctx.stroke();
-          } else {
-            ctx.strokeRect(x, y, photoW, photoH);
-          }
-        });
-
-        // 4. Gambar Teks Footer (Caption, Brand & Tanggal)
-        const captionText = (dom.captionInput.value || 'VIRTUAL BOOTH').trim();
-        const showDate = dom.showDateCheckbox.checked;
-        const todayStr = new Date().toLocaleDateString('id-ID', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        }).toUpperCase();
-
-        const footerCenterY = canvas.height - padBottom / 2;
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = frame.text;
-        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(captionText, canvas.width / 2, footerCenterY - 6);
-
-        ctx.font = '700 13px "Space Mono", monospace';
-        ctx.globalAlpha = 0.72;
-        const subStamp = showDate ? `VIRTUAL BOOTH • ${todayStr}` : 'VIRTUAL BOOTH STUDIO';
-        ctx.fillText(subStamp, canvas.width / 2, footerCenterY + 22);
-        ctx.globalAlpha = 1;
-      }
-
-      function roundRectPath(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      }
-
-      function drawFrameDecorations(ctx, w, h, frameId) {
-        if (frameId === 'vintage-film') {
-          // Lubang rol film (sprocket holes) di sisi kiri & kanan
-          ctx.fillStyle = '#F5F5F7';
-          const holeW = 18;
-          const holeH = 26;
-          for (let y = 26; y < h - 26; y += 52) {
-            roundRectPath(ctx, 16, y, holeW, holeH, 4);
-            ctx.fill();
-            roundRectPath(ctx, w - 16 - holeW, y, holeW, holeH, 4);
-            ctx.fill();
-          }
-          // Teks kode negatif film
-          ctx.fillStyle = '#F4D58D';
-          ctx.font = '700 11px "Space Mono", monospace';
-          ctx.textAlign = 'left';
-          ctx.fillText('KODAK PORTRA 400 // VIRTUAL-FILM', 54, 24);
-        } else if (frameId === 'retro-photostrip') {
-          // Garis tepi ganda retro & kotak sudut
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 6;
-          ctx.strokeRect(10, 10, w - 20, h - 20);
-          ctx.lineWidth = 2;
-          ctx.strokeRect(18, 18, w - 36, h - 36);
-        } else if (frameId === 'pink-aesthetic') {
-          ctx.strokeStyle = '#FF8FAB';
-          ctx.lineWidth = 4;
-          roundRectPath(ctx, 12, 12, w - 24, h - 24, 16);
-          ctx.stroke();
-        } else if (frameId === 'cute-sticker') {
-          // Gambar stiker hati & bintang estetik di sudut-sudut bingkai
-          ctx.strokeStyle = '#FF7AA2';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([8, 6]);
-          roundRectPath(ctx, 12, 12, w - 24, h - 24, 18);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          drawStickerSparkle(ctx, 30, 30, 14, '#FF7AA2');
-          drawStickerSparkle(ctx, w - 30, 34, 12, '#FFB703');
-          drawStickerHeart(ctx, 36, h - 38, 13, '#FF4D6D');
-          drawStickerHeart(ctx, w - 36, h - 38, 13, '#FF7AA2');
-        }
-      }
-
-      function drawStickerSparkle(ctx, cx, cy, size, color) {
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - size);
-        ctx.quadraticCurveTo(cx, cy, cx + size, cy);
-        ctx.quadraticCurveTo(cx, cy, cx, cy + size);
-        ctx.quadraticCurveTo(cx, cy, cx - size, cy);
-        ctx.quadraticCurveTo(cx, cy, cx, cy - size);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawStickerHeart(ctx, cx, cy, size, color) {
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy + size * 0.35);
-        ctx.bezierCurveTo(cx, cy - size * 0.3, cx - size, cy - size * 0.3, cx - size, cy + size * 0.25);
-        ctx.bezierCurveTo(cx - size, cy + size * 0.75, cx, cy + size * 1.05, cx, cy + size * 1.25);
-        ctx.bezierCurveTo(cx, cy + size * 1.05, cx + size, cy + size * 0.75, cx + size, cy + size * 0.25);
-        ctx.bezierCurveTo(cx + size, cy - size * 0.3, cx, cy - size * 0.3, cx, cy + size * 0.35);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      /* ======================================================================
-         I. DOWNLOAD, SHARE & LOCALSTORAGE GALLERY
-         ====================================================================== */
-      function downloadDataUrl(dataUrl, filename) {
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-
-      function handleDownloadCurrentStrip() {
-        const format = dom.formatSelect.value; // 'png' atau 'jpeg'
-        const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-        const dataUrl = dom.finalStripCanvas.toDataURL(mimeType, 0.94);
-        const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-        downloadDataUrl(dataUrl, `VIRTUAL-BOOTH-${timestamp}.${format}`);
-        showToast(`⬇️ Foto berhasil diunduh (${format.toUpperCase()})!`);
-      }
-
-      async function handleShareCurrentStrip() {
-        const canvas = dom.finalStripCanvas;
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          const file = new File([blob], 'virtual-booth-photostrip.png', { type: 'image/png' });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        // Web MediaDevices API - Kamera
+        async function startCamera() {
+            stopCamera();
             try {
-              await navigator.share({
-                title: 'VIRTUAL BOOTH Photostrip',
-                text: 'Lihat hasil foto dari VIRTUAL BOOTH!',
-                files: [file]
-              });
-              showToast('📤 Berhasil dibagikan!');
+                const constraints = {
+                    video: { facingMode: useFrontCamera ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                };
+                currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = currentStream;
             } catch (err) {
-              if (err.name !== 'AbortError') {
-                showToast('⚠️ Gagal membagikan foto.');
-              }
+                alert("Tidak dapat mengakses kamera. Pastikan Anda memberikan izin akses kamera pada browser.");
+                console.error(err);
             }
-          } else {
-            // Fallback jika browser desktop tidak mendukung Web Share file
-            handleDownloadCurrentStrip();
-            showToast('ℹ️ Browser tidak mendukung Share langsung, foto otomatis diunduh.');
-          }
-        }, 'image/png');
-      }
-
-      function loadGalleryFromStorage() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          state.galleryItems = raw ? JSON.parse(raw) : [];
-        } catch (e) {
-          console.error('Gagal membaca LocalStorage:', e);
-          state.galleryItems = [];
-        }
-        updateGalleryBadge();
-      }
-
-      function saveGalleryToStorage() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.galleryItems));
-          updateGalleryBadge();
-          return true;
-        } catch (e) {
-          showToast('⚠️ Penyimpanan browser penuh! Hapus beberapa foto lama di Gallery.');
-          return false;
-        }
-      }
-
-      function updateGalleryBadge() {
-        dom.galleryCountBadge.textContent = state.galleryItems.length;
-      }
-
-      function handleSaveToGallery() {
-        // Simpan dengan kompresi JPEG kualitas tinggi agar hemat kuota LocalStorage
-        const dataUrl = dom.finalStripCanvas.toDataURL('image/jpeg', 0.88);
-        const newItem = {
-          id: Date.now().toString(),
-          image: dataUrl,
-          createdAt: new Date().toLocaleDateString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          }),
-          layout: state.selectedLayout.toUpperCase()
-        };
-
-        state.galleryItems.unshift(newItem);
-        if (saveGalleryToStorage()) {
-          showToast('💖 Tersimpan ke Gallery!');
-        } else {
-          state.galleryItems.shift();
-        }
-      }
-
-      function renderGallery() {
-        dom.galleryGridContainer.innerHTML = '';
-
-        if (state.galleryItems.length === 0) {
-          dom.galleryEmptyState.style.display = 'block';
-          return;
         }
 
-        dom.galleryEmptyState.style.display = 'none';
+        function stopCamera() {
+            if(currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
 
-        state.galleryItems.forEach((item) => {
-          const card = document.createElement('article');
-          card.className = 'gallery-item';
-          card.innerHTML = `
-            <div class="gallery-thumb-wrap" title="Klik untuk memperbesar">
-              <img src="${item.image}" alt="Hasil Photostrip ${item.createdAt}" loading="lazy" />
-            </div>
-            <div class="gallery-meta">
-              <span>${item.createdAt}</span>
-              <span>${item.layout}</span>
-            </div>
-            <div class="gallery-card-actions">
-              <button class="btn-secondary dl-item-btn">⬇️ Download</button>
-              <button class="btn-danger del-item-btn">🗑️ Hapus</button>
-            </div>
-          `;
+        function switchCamera() {
+            useFrontCamera = !useFrontCamera;
+            startCamera();
+        }
 
-          // Klik gambar untuk buka modal Lightbox
-          card.querySelector('.gallery-thumb-wrap').addEventListener('click', () => {
-            openLightbox(item);
-          });
+        // Pengaturan Filter, Frame, & Layout
+        function setFilter(filterName, btnElement) {
+            currentFilter = filterName;
+            video.className = filterName;
+            updateActiveButton(btnElement);
+        }
 
-          // Tombol Download item
-          card.querySelector('.dl-item-btn').addEventListener('click', () => {
-            downloadDataUrl(item.image, `VIRTUAL-BOOTH-${item.id}.jpg`);
-            showToast('⬇️ Foto dari Gallery diunduh!');
-          });
+        function setFrame(frameName, btnElement) {
+            currentFrame = frameName;
+            updateActiveButton(btnElement);
+        }
 
-          // Tombol Hapus item
-          card.querySelector('.del-item-btn').addEventListener('click', () => {
-            state.galleryItems = state.galleryItems.filter((g) => g.id !== item.id);
-            saveGalleryToStorage();
-            renderGallery();
-            showToast('🗑️ Foto dihapus dari Gallery.');
-          });
+        function setLayout(layoutVal, btnElement) {
+            currentLayout = layoutVal;
+            updateActiveButton(btnElement);
+        }
 
-          dom.galleryGridContainer.appendChild(card);
-        });
-      }
-
-      function openLightbox(item) {
-        state.activeLightboxItem = item;
-        dom.lightboxImage.src = item.image;
-        dom.lightboxModal.classList.add('open');
-      }
-
-      function closeLightbox() {
-        dom.lightboxModal.classList.remove('open');
-        state.activeLightboxItem = null;
-      }
-
-      /* ======================================================================
-         J. EVENT LISTENERS & INISIALISASI AWAL
-         ====================================================================== */
-      function bindEvents() {
-        // Navigasi antar section
-        dom.navButtons.forEach((btn) => {
-          btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
-        });
-
-        // Tombol CTA di Landing Page
-        dom.startPhotoboothBtn.addEventListener('click', () => navigateTo('booth'));
-
-        // Retry Kamera
-        dom.retryCameraBtn.addEventListener('click', initCamera);
-
-        // Switch Kamera Depan / Belakang
-        dom.switchCameraBtn.addEventListener('click', () => {
-          state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
-          state.isMirrored = state.facingMode === 'user';
-          initCamera();
-        });
-
-        // Toggle Mirror
-        dom.toggleMirrorBtn.addEventListener('click', () => {
-          state.isMirrored = !state.isMirrored;
-          updateMirrorState();
-        });
-
-        // Pilih Layout Photostrip
-        dom.layoutSelector.querySelectorAll('.layout-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (state.isCapturingSession) return;
-            dom.layoutSelector.querySelectorAll('.layout-btn').forEach((b) => b.classList.remove('active'));
+        function updateActiveButton(btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            state.selectedLayout = btn.dataset.layout;
-            state.requiredShots = parseInt(btn.dataset.shots, 10);
-            state.capturedPhotos = [];
-            renderShotSlots();
-          });
-        });
+        }
 
-        // Mulai Sesi Ambil Foto Otomatis
-        dom.startSessionBtn.addEventListener('click', runPhotoboothSession);
+        // Sesi Foto Otomatis dengan Hitung Mundur
+        async function startPhotoSession() {
+            capturedImages = [];
+            const count = (currentLayout === 'grid4') ? 4 : (typeof currentLayout === 'number' ? currentLayout : 4);
+            const countdownEl = document.getElementById('countdownOverlay');
+            const flashEl = document.getElementById('shutterFlash');
+            const captureBtn = document.getElementById('startCaptureBtn');
+            
+            captureBtn.disabled = true;
 
-        // Editor Controls
-        dom.captionInput.addEventListener('input', renderPhotostripCanvas);
-        dom.showDateCheckbox.addEventListener('change', renderPhotostripCanvas);
-        dom.downloadPhotoBtn.addEventListener('click', handleDownloadCurrentStrip);
-        dom.saveGalleryBtn.addEventListener('click', handleSaveToGallery);
-        dom.retakeBtn.addEventListener('click', resetToCaptureStage);
-        dom.sharePhotoBtn.addEventListener('click', handleShareCurrentStrip);
+            for(let i = 0; i < count; i++) {
+                // Hitung mundur 3, 2, 1
+                countdownEl.style.display = 'flex';
+                for(let c = 3; c > 0; c--) {
+                    countdownEl.innerText = c;
+                    await new Promise(r => setTimeout(r, 1000));
+                }
+                countdownEl.style.display = 'none';
 
-        // Lightbox Modal Controls
-        dom.lightboxCloseBtn.addEventListener('click', closeLightbox);
-        dom.lightboxModal.addEventListener('click', (e) => {
-          if (e.target === dom.lightboxModal) closeLightbox();
-        });
-        dom.lightboxDownloadBtn.addEventListener('click', () => {
-          if (state.activeLightboxItem) {
-            downloadDataUrl(state.activeLightboxItem.image, `VIRTUAL-BOOTH-${state.activeLightboxItem.id}.jpg`);
-          }
-        });
-      }
+                // Efek Kilatan Shutter
+                flashEl.style.animation = 'none';
+                flashEl.offsetHeight; // trigger reflow
+                flashEl.style.animation = 'flashAnim 0.4s ease-out';
 
-      // Boot Application
-      function init() {
-        loadGalleryFromStorage();
-        renderFilterButtons();
-        renderFrameButtons();
-        renderShotSlots();
-        bindEvents();
-      }
+                // Ambil Gambar dari Video ke Canvas Sementara
+                let canvasTemp = document.createElement('canvas');
+                canvasTemp.width = video.videoWidth || 640;
+                canvasTemp.height = video.videoHeight || 480;
+                let ctxTemp = canvasTemp.getContext('2d');
 
-      init();
-    })();
-  </script>
+                // Jika kamera depan, balik gambar agar natural
+                if(useFrontCamera) {
+                    ctxTemp.translate(canvasTemp.width, 0);
+                    ctxTemp.scale(-1, 1);
+                }
+
+                // Terapkan filter CSS ke Canvas konteks jika didukung
+                if(currentFilter !== 'none') {
+                    ctxTemp.filter = window.getComputedStyle(video).filter;
+                }
+
+                ctxTemp.drawImage(video, 0, 0, canvasTemp.width, canvasTemp.height);
+                capturedImages.push(canvasTemp.toDataURL('image/jpeg'));
+
+                // Jeda antar foto jika belum foto terakhir
+                if(i < count - 1) {
+                    await new Promise(r => setTimeout(r, 1500));
+                }
+            }
+
+            captureBtn.disabled = false;
+            stopCamera();
+            generatePhotostrip();
+            switchView('result-view');
+        }
+
+        // HTML5 Canvas 2D Compositor (Menggabungkan Foto, Filter, & Frame)
+        function generatePhotostrip() {
+            const canvas = document.getElementById('finalCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const imgObjects = [];
+            let loadedCount = 0;
+
+            capturedImages.forEach((src, index) => {
+                const img = new Image();
+                img.src = src;
+                img.onload = () => {
+                    imgObjects[index] = img;
+                    loadedCount++;
+                    if(loadedCount === capturedImages.length) {
+                        drawComposite(canvas, ctx, imgObjects);
+                    }
+                }
+            });
+        }
+
+        function drawComposite(canvas, ctx, imgs) {
+            const padding = 30;
+            const photoWidth = 600;
+            const photoHeight = 450; // rasio 4:3
+            const gap = 20;
+            const headerHeight = 80;
+            const footerHeight = 70;
+
+            let cols = 1;
+            let rows = imgs.length;
+
+            if(currentLayout === 'grid4') {
+                cols = 2;
+                rows = 2;
+            }
+
+            const innerWidth = (cols * photoWidth) + ((cols - 1) * gap);
+            const innerHeight = (rows * photoHeight) + ((rows - 1) * gap);
+
+            canvas.width = innerWidth + (padding * 2);
+            canvas.height = innerHeight + headerHeight + footerHeight + (padding * 2);
+
+            // Warna Background / Bingkai
+            let bgColor = '#ffffff';
+            let frameAccent = '#f0f0f0';
+            if(currentFrame === 'pink') { bgColor = '#fff0f3'; frameAccent = '#ffb7c5'; }
+            if(currentFrame === 'black') { bgColor = '#1a1a1a'; frameAccent = '#333333'; }
+            if(currentFrame === 'vintage') { bgColor = '#f4f1ea'; frameAccent = '#e3ded3'; }
+            if(currentFrame === 'retro') { bgColor = '#fff9e6'; frameAccent = '#ffdb4d'; }
+            if(currentFrame === 'cute') { bgColor = '#fff0f9'; frameAccent = '#ff99cc'; }
+
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gambar Header / Judul Booth
+            ctx.fillStyle = (currentFrame === 'black') ? '#ffffff' : '#2b2b2b';
+            ctx.font = 'bold 32px "Playfair Display", serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("VIRTUAL BOOTH", canvas.width / 2, padding + 40);
+
+            // Gambar Foto-foto
+            let startY = padding + headerHeight;
+            let startX = padding;
+
+            imgs.forEach((img, index) => {
+                let r = Math.floor(index / cols);
+                let c = index % cols;
+                let x = startX + c * (photoWidth + gap);
+                let y = startY + r * (photoHeight + gap);
+
+                // Bingkai foto individual
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x - 8, y - 8, photoWidth + 16, photoHeight + 16);
+                
+                ctx.drawImage(img, x, y, photoWidth, photoHeight);
+            });
+
+            // Footer (Tanggal & Caption)
+            let textY = canvas.height - padding - 25;
+            ctx.font = '500 18px "Outfit", sans-serif';
+            ctx.fillStyle = (currentFrame === 'black') ? '#cccccc' : '#666666';
+            const dateStr = new Date().toLocaleDateString('id-ID', { dateStyle: 'long' });
+            ctx.fillText(`✨ ${dateStr} • #VirtualBooth`, canvas.width / 2, textY);
+
+            // Simpan hasil ke variabel global dan LocalStorage Gallery
+            finalDataUrl = canvas.toDataURL('image/png');
+            saveToGallery(finalDataUrl);
+        }
+
+        // LocalStorage Gallery Management
+        function saveToGallery(dataUrl) {
+            let gallery = JSON.parse(localStorage.getItem('virtual_booth_gallery')) || [];
+            // Hindari duplikat beruntun
+            if(gallery.length === 0 || gallery[0].url !== dataUrl) {
+                gallery.unshift({
+                    id: Date.now(),
+                    url: dataUrl,
+                    date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+                });
+                // Batasi maksimal 20 foto terakhir
+                if(gallery.length > 20) gallery.pop();
+                localStorage.setItem('virtual_booth_gallery', JSON.stringify(gallery));
+            }
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            let gallery = JSON.parse(localStorage.getItem('virtual_booth_gallery')) || [];
+
+            if(gallery.length === 0) {
+                grid.innerHTML = `<div class="empty-gallery"><h3>Belum ada foto di galeri.</h3><p>Ayo mulai sesi fotomu sekarang di menu Booth!</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            gallery.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'gallery-item';
+                div.innerHTML = `
+                    <div class="gallery-img-wrap" onclick="openLightbox('${item.url}', ${item.id})">
+                        <img src="${item.url}" alt="Photostrip">
+                    </div>
+                    <div class="gallery-footer">
+                        <span class="gallery-date">${item.date}</span>
+                        <button class="icon-btn" onclick="deletePhoto(${item.id})" title="Hapus Foto">🗑️</button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function deletePhoto(id) {
+            let gallery = JSON.parse(localStorage.getItem('virtual_booth_gallery')) || [];
+            gallery = gallery.filter(item => item.id !== id);
+            localStorage.setItem('virtual_booth_gallery', JSON.stringify(gallery));
+            closeLightbox();
+            renderGallery();
+        }
+
+        // Lightbox Modal Handler
+        let activePhotoId = null;
+        function openLightbox(url, id) {
+            activePhotoId = id;
+            document.getElementById('lightboxImg').src = url;
+            document.getElementById('lightbox').classList.add('active');
+
+            document.getElementById('lightboxDownload').onclick = function() {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `VirtualBooth-${id}.png`;
+                a.click();
+            };
+
+            document.getElementById('lightboxDelete').onclick = function() {
+                deletePhoto(id);
+            };
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+
+        // Tombol Unduh & Berbagi Utama
+        function downloadPhoto() {
+            if(!finalDataUrl) return;
+            const a = document.createElement('a');
+            a.href = finalDataUrl;
+            a.download = `VirtualBooth-${Date.now()}.png`;
+            a.click();
+        }
+
+        async function sharePhoto() {
+            if(!finalDataUrl) return;
+            if(navigator.share) {
+                try {
+                    const blob = await (await fetch(finalDataUrl)).blob();
+                    const file = new File([blob], 'virtual-booth.png', { type: 'image/png' });
+                    await navigator.share({
+                        title: 'Virtual Booth Photo',
+                        text: 'Lihat hasil photostrip ku dari Virtual Booth!',
+                        files: [file]
+                    });
+                } catch (err) {
+                    console.log('Gagal berbagi:', err);
+                }
+            } else {
+                alert("Fitur Web Share tidak didukung di browser ini. Silakan gunakan tombol Unduh.");
+            }
+        }
+    </script>
 </body>
 </html>
